@@ -1,0 +1,69 @@
+@model Plataforma_EAD.Models.Aluno
+@{
+    ViewData["Title"] = "Excluir Aluno";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+        <h1 class="mb-1 text-danger"><i class="fas fa-user-times me-2"></i>Excluir Aluno</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Alunos" asp-action="Index">Alunos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Excluir Aluno</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<div class="row animate__animated animate__fadeInUp">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-exclamation-triangle me-2"></i>Confirmação de Exclusão
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Tem certeza que deseja excluir o aluno abaixo?
+                    <strong class="text-danger">Esta ação não pode ser desfeita.</strong>
+                </p>
+
+                <ul class="list-group mb-4">
+                    <li class="list-group-item"><strong>Nome:</strong> @Model.Nome</li>
+                    <li class="list-group-item"><strong>E-mail:</strong> @Model.Email</li>
+                    <li class="list-group-item"><strong>Telefone:</strong> @Model.Telefone</li>
+                </ul>
+
+                <form asp-action="DeleteConfirmed">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash me-2"></i>Excluir Aluno
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-info-circle me-2"></i>Aviso Importante
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-0">
+                    Ao excluir o aluno, todas as informações relacionadas (como matrículas) poderão ser afetadas.
+                    Certifique-se de que realmente deseja prosseguir.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

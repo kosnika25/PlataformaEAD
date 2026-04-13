@@ -1,0 +1,117 @@
+@model IEnumerable<Plataforma_EAD.Models.Matricula>
+
+@{
+    ViewData["Title"] = "Matrículas do Aluno";
+    var alunoId = ViewData["AlunoId"];
+    var nomeAluno = ViewData["NomeAluno"];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Matrículas do Aluno: @nomeAluno</h1>
+    <a asp-controller="Alunos" asp-action="Index" class="btn btn-secondary">Voltar para Lista de Alunos</a>
+</div>
+
+<!-- Formulário para matricular em múltiplos cursos -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Matricular em Novos Cursos</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="MatricularMultiplosCursos" method="post">
+            <input type="hidden" name="alunoId" value="@alunoId" />
+            
+            <div class="mb-3">
+                <label class="form-label">Selecione os cursos</label>
+                <select name="cursosIds" class="form-select" multiple size="4">
+                    @if (ViewData["CursosDisponiveis"] is MultiSelectList cursosDisponiveis)
+                    {
+                        foreach (var item in cursosDisponiveis)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    }
+                </select>
+                <div class="form-text">Pressione Ctrl para selecionar múltiplos cursos.</div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Preço Pago (R$)</label>
+                <input type="number" name="precoPago" class="form-control" value="0.00" min="0" step="0.01" required />
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Matricular</button>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de matrículas existentes -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Matrículas Atuais</h5>
+    </div>
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Curso</th>
+                            <th>Data da Matrícula</th>
+                            <th>Preço Pago</th>
+                            <th>Progresso</th>
+                            <th>Status</th>
+                            <th>Nota Final</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Curso?.Titulo</td>
+                                <td>@item.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.PrecoPago.ToString("C2")</td>
+                                <td>
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" style="width: @item.Progresso%;" 
+                                             aria-valuenow="@item.Progresso" aria-valuemin="0" aria-valuemax="100">
+                                            @item.Progresso%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.Status</td>
+                                <td>@(item.NotaFinal.HasValue ? item.NotaFinal.Value.ToString("N1") : "-")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a asp-controller="Matriculas" asp-action="Edit" 
+                                           asp-route-alunoId="@item.AlunoId" asp-route-cursoId="@item.CursoId" 
+                                           class="btn btn-sm btn-warning">
+                                            Editar
+                                        </a>
+                                        <a asp-controller="Matriculas" asp-action="Details" 
+                                           asp-route-alunoId="@item.AlunoId" asp-route-cursoId="@item.CursoId" 
+                                           class="btn btn-sm btn-info">
+                                            Detalhes
+                                        </a>
+                                        <a asp-controller="Matriculas" asp-action="Delete" 
+                                           asp-route-alunoId="@item.AlunoId" asp-route-cursoId="@item.CursoId" 
+                                           class="btn btn-sm btn-danger">
+                                            Excluir
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Este aluno ainda não está matriculado em nenhum curso.
+            </div>
+        }
+    </div>
+</div>

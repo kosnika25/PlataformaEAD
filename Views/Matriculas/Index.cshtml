@@ -1,0 +1,217 @@
+@model IEnumerable<Plataforma_EAD.Models.Matricula>
+@{
+    ViewData["Title"] = "Matrículas";
+    var totalMatriculas = Model?.Count() ?? 0;
+    var matriculasAtivas = Model?.Count(m => m.Status == Plataforma_EAD.Models.StatusMatricula.Ativo) ?? 0;
+    var matriculasConcluidas = Model?.Count(m => m.Status == Plataforma_EAD.Models.StatusMatricula.Concluido) ?? 0;
+    var matriculasCanceladas = Model?.Count(m => m.Status == Plataforma_EAD.Models.StatusMatricula.Cancelado) ?? 0;
+}
+
+<div class="matriculas-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+        <h1 class="mb-1"><i class="fas fa-clipboard-list text-primary me-2"></i>Matrículas</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Matrículas</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus me-2"></i>Nova Matrícula
+    </a>
+</div>
+
+<!-- Estatísticas Rápidas -->
+<div class="row mb-4 animate__animated animate__fadeInUp">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="quick-stat-item">
+            <div class="stat-icon primary">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-content">
+                <h4>@totalMatriculas</h4>
+                <p>Total de Matrículas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="quick-stat-item">
+            <div class="stat-icon success">
+                <i class="fas fa-play-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h4>@matriculasAtivas</h4>
+                <p>Em Andamento</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="quick-stat-item">
+            <div class="stat-icon info">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h4>@matriculasConcluidas</h4>
+                <p>Concluídas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="quick-stat-item">
+            <div class="stat-icon warning">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h4>@matriculasCanceladas</h4>
+                <p>Canceladas</p>
+            </div>
+        </div>
+    </div>
+</div>
+@if (Model == null || !Model.Any())
+{
+        <div class="card animate__animated animate__fadeIn">
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list text-muted"></i>
+                <h4>Nenhuma matrícula encontrada</h4>
+                <p class="text-muted">Comece realizando a primeira matrícula de um aluno em um curso.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Realizar Primeira Matrícula
+                </a>
+            </div>
+        </div>
+}
+else
+{
+        <div class="card animate__animated animate__fadeInUp">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th>Curso</th>
+                                <th>Data</th>
+                                <th>Preço</th>
+                                <th>Status</th>
+                                <th>Progresso</th>
+                                <th>Nota</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var statusClass = item.Status switch
+                                {
+                                    Plataforma_EAD.Models.StatusMatricula.Ativo => "success",
+                                    Plataforma_EAD.Models.StatusMatricula.Concluido => "info",
+                                    Plataforma_EAD.Models.StatusMatricula.Cancelado => "danger",
+                                    _ => "secondary"
+                                };
+
+                                var progressClass = item.Progresso switch
+                                {
+                                    >= 75 => "bg-success",
+                                    >= 50 => "bg-info",
+                                    >= 25 => "bg-warning",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                                @(item.Aluno?.Nome?.Substring(0, 1).ToUpper() ?? "?")
+                                            </div>
+                                            <strong>@(item.Aluno?.Nome ?? "N/A")</strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-light-primary text-primary">
+                                            <i class="fas fa-book me-1"></i>@(item.Curso?.Titulo ?? "N/A")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <small>
+                                            <i class="fas fa-calendar me-1 text-muted"></i>
+                                            @item.Data.ToLocalTime().ToString("dd/MM/yyyy")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <strong class="text-success">@item.PrecoPago.ToString("C2")</strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-@statusClass">@item.Status</span>
+                                    </td>
+
+                                    <td style="min-width: 150px;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 8px;">
+                                                <div class="progress-bar @progressClass"
+                                                     role="progressbar"
+                                                     style="width: @item.Progresso%;"
+                                                     aria-valuenow="@item.Progresso"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100"></div>
+                                            </div>
+                                            <small class="text-muted" style="min-width: 35px;">@item.Progresso%</small>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if (item.NotaFinal.HasValue)
+                                        {
+                                            var notaClass = item.NotaFinal.Value >= 7 ? "success"
+                                            : item.NotaFinal.Value >= 5 ? "warning"
+                                            : "danger";
+
+                                            <span class="badge bg-@notaClass">
+                                                @item.NotaFinal.Value.ToString("N1")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="table-actions">
+                                            <a asp-action="Details"
+                                               asp-route-alunoId="@item.AlunoId"
+                                               asp-route-cursoId="@item.CursoId"
+                                               class="btn btn-info btn-sm" title="Detalhes">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+
+                                            <a asp-action="Edit"
+                                               asp-route-alunoId="@item.AlunoId"
+                                               asp-route-cursoId="@item.CursoId"
+                                               class="btn btn-warning btn-sm" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-alunoId="@item.AlunoId"
+                                               asp-route-cursoId="@item.CursoId"
+                                               class="btn btn-danger btn-sm" title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+}

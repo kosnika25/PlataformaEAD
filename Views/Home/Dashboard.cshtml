@@ -1,0 +1,734 @@
+@model IEnumerable<Plataforma_EAD.Models.Matricula>
+@{
+    ViewData["Title"] = "Dashboard";
+    var totalAlunos = ViewData["TotalAlunos"];
+    var totalCursos = ViewData["TotalCursos"];
+    var totalMatriculas = ViewData["TotalMatriculas"];
+    var receitaTotal = ViewData["ReceitaTotal"];
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header animate__animated animate__fadeInDown">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="mb-1">
+                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                </h1>
+                <p class="text-muted mb-0">Visão geral da plataforma EAD</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt me-1"></i> Atualizar
+                </button>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                    <i class="fas fa-home me-1"></i> Voltar ao Início
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+            <div class="stat-card gradient-primary">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number" data-count="@totalAlunos">0</h3>
+                        <p class="stat-label">Alunos Cadastrados</p>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <i class="fas fa-arrow-up text-success me-1"></i>
+                    <span>+12% este mês</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+            <div class="stat-card gradient-success">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number" data-count="@totalCursos">0</h3>
+                        <p class="stat-label">Cursos Disponíveis</p>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <i class="fas fa-plus text-info me-1"></i>
+                    <span>3 novos cursos</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+            <div class="stat-card gradient-info">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number" data-count="@totalMatriculas">0</h3>
+                        <p class="stat-label">Matrículas Ativas</p>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <i class="fas fa-chart-line text-success me-1"></i>
+                    <span>Crescimento constante</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.4s">
+            <div class="stat-card gradient-warning">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number" data-prefix="R$ " data-count="@receitaTotal">R$ 0</h3>
+                        <p class="stat-label">Receita Total</p>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <i class="fas fa-trophy text-warning me-1"></i>
+                    <span>Meta atingida!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8 animate__animated animate__fadeInLeft" style="animation-delay: 0.5s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-chart-area me-2"></i>Matrículas por Mês</h5>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-dot bg-primary"></span> Matrículas</span>
+                        <span class="legend-item"><span class="legend-dot bg-success"></span> Receita</span>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="matriculasChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 animate__animated animate__fadeInRight" style="animation-delay: 0.5s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-chart-pie me-2"></i>Status das Matrículas</h5>
+                </div>
+                <div class="chart-body d-flex align-items-center justify-content-center">
+                    <canvas id="statusChart" height="280"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6 animate__animated animate__fadeInUp" style="animation-delay: 0.6s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-chart-bar me-2"></i>Cursos Mais Populares</h5>
+                </div>
+                <div class="chart-body">
+                    <canvas id="cursosChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 animate__animated animate__fadeInUp" style="animation-delay: 0.6s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-money-bill-wave me-2"></i>Receita por Curso</h5>
+                </div>
+                <div class="chart-body">
+                    <canvas id="receitaChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 3 -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6 animate__animated animate__fadeInUp" style="animation-delay: 0.7s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-tasks me-2"></i>Progresso Médio por Curso</h5>
+                </div>
+                <div class="chart-body">
+                    <canvas id="progressoChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 animate__animated animate__fadeInUp" style="animation-delay: 0.7s">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-star me-2"></i>Alunos Mais Ativos</h5>
+                </div>
+                <div class="chart-body">
+                    <canvas id="alunosChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Enrollments -->
+    <div class="row animate__animated animate__fadeInUp" style="animation-delay: 0.8s">
+        <div class="col-12">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5><i class="fas fa-clock me-2"></i>Matrículas Recentes</h5>
+                    <a href="@Url.Action("Index", "Matriculas")" class="btn btn-sm btn-outline-primary">
+                        Ver Todas <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th>Curso</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Progresso</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var matricula in Model)
+                            {
+                                var statusClass = matricula.Status switch
+                                {
+                                    Plataforma_EAD.Models.StatusMatricula.Ativo => "badge-ativo",
+                                    Plataforma_EAD.Models.StatusMatricula.Concluido => "badge-concluido",
+                                    Plataforma_EAD.Models.StatusMatricula.Cancelado => "badge-cancelado",
+                                    _ => "badge-secondary"
+                                };
+                                var progressClass = matricula.Progresso >= 75 ? "bg-success" : 
+                                                   matricula.Progresso >= 50 ? "bg-info" : 
+                                                   matricula.Progresso >= 25 ? "bg-warning" : "bg-danger";
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm me-2">
+                                                @(matricula.Aluno?.Nome?.Substring(0, 1).ToUpper() ?? "?")
+                                            </div>
+                                            @(matricula.Aluno?.Nome ?? "N/A")
+                                        </div>
+                                    </td>
+                                    <td>@(matricula.Curso?.Titulo ?? "N/A")</td>
+                                    <td>@matricula.Data.ToString("dd/MM/yyyy")</td>
+                                    <td><strong>@matricula.PrecoPago.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</strong></td>
+                                    <td style="min-width: 120px;">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar @progressClass" style="width: @(matricula.Progresso)%"></div>
+                                        </div>
+                                        <small class="text-muted">@matricula.Progresso%</small>
+                                    </td>
+                                    <td><span class="badge @statusClass">@matricula.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-container {
+        padding: 1rem 0;
+    }
+    
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    /* Stat Cards */
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        height: 100%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stat-card.gradient-primary { border-left: 4px solid var(--primary-color); }
+    .stat-card.gradient-success { border-left: 4px solid var(--success-color); }
+    .stat-card.gradient-info { border-left: 4px solid var(--info-color); }
+    .stat-card.gradient-warning { border-left: 4px solid var(--warning-color); }
+    
+    .stat-card-body {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .gradient-primary .stat-icon { background: linear-gradient(135deg, var(--primary-color), #667eea); }
+    .gradient-success .stat-icon { background: linear-gradient(135deg, var(--success-color), #48bb78); }
+    .gradient-info .stat-icon { background: linear-gradient(135deg, var(--info-color), #4299e1); }
+    .gradient-warning .stat-icon { background: linear-gradient(135deg, var(--warning-color), #ed8936); }
+    
+    .stat-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0;
+        color: var(--dark-color);
+    }
+    
+    .stat-label {
+        color: #6c757d;
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+    
+    .stat-footer {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #eee;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    /* Chart Cards */
+    .chart-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .chart-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .chart-header h5 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .chart-body {
+        padding: 1.5rem;
+    }
+    
+    .chart-legend {
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+    
+    /* Avatar */
+    .avatar-sm {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    /* Badges */
+    .badge-ativo {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+    }
+    
+    .badge-concluido {
+        background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        color: white;
+    }
+    
+    .badge-cancelado {
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        color: white;
+    }
+    
+    /* Dark mode */
+    @@media (prefers-color-scheme: dark) {
+        .stat-card, .chart-card {
+            background: #1e293b;
+        }
+        
+        .stat-number, .chart-header h5 {
+            color: #f1f5f9;
+        }
+        
+        .stat-footer, .stat-label {
+            color: #94a3b8;
+        }
+        
+        .chart-header, .stat-footer {
+            border-color: #334155;
+        }
+        
+        .table {
+            color: #f1f5f9;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+    }
+</style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Dados dos gráficos
+    const statusData = @Html.Raw(ViewData["StatusMatriculas"]);
+    const matriculasMesData = @Html.Raw(ViewData["MatriculasPorMes"]);
+    const cursosPopularesData = @Html.Raw(ViewData["CursosPopulares"]);
+    const receitaCursoData = @Html.Raw(ViewData["ReceitaPorCurso"]);
+    const progressoCursoData = @Html.Raw(ViewData["ProgressoPorCurso"]);
+    const alunosAtivosData = @Html.Raw(ViewData["AlunosAtivos"]);
+
+    // Configuração global do Chart.js
+    Chart.defaults.font.family = "'Roboto', sans-serif";
+    Chart.defaults.plugins.legend.display = true;
+
+    // Cores
+    const colors = {
+        primary: '#6366f1',
+        success: '#10b981',
+        warning: '#f59e0b',
+        danger: '#ef4444',
+        info: '#3b82f6',
+        purple: '#8b5cf6',
+        pink: '#ec4899',
+        cyan: '#06b6d4'
+    };
+
+    const gradientColors = [
+        colors.primary, colors.success, colors.warning, colors.danger, 
+        colors.info, colors.purple, colors.pink, colors.cyan
+    ];
+
+    // Gráfico de Status (Pizza/Doughnut)
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: statusData.map(d => d.Status),
+            datasets: [{
+                data: statusData.map(d => d.Count),
+                backgroundColor: [colors.success, colors.info, colors.danger],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Matrículas por Mês (Linha + Barras)
+    const matriculasCtx = document.getElementById('matriculasChart').getContext('2d');
+    new Chart(matriculasCtx, {
+        type: 'bar',
+        data: {
+            labels: matriculasMesData.map(d => d.Mes),
+            datasets: [
+                {
+                    type: 'line',
+                    label: 'Receita (R$)',
+                    data: matriculasMesData.map(d => d.Receita),
+                    borderColor: colors.success,
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    yAxisID: 'y1',
+                    pointBackgroundColor: colors.success,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                },
+                {
+                    type: 'bar',
+                    label: 'Matrículas',
+                    data: matriculasMesData.map(d => d.Count),
+                    backgroundColor: createGradient(matriculasCtx, colors.primary),
+                    borderRadius: 8,
+                    yAxisID: 'y'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: { display: true, text: 'Matrículas' },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: { display: true, text: 'Receita (R$)' },
+                    grid: { drawOnChartArea: false }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { usePointStyle: true }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Cursos Populares (Barras Horizontais)
+    const cursosCtx = document.getElementById('cursosChart').getContext('2d');
+    new Chart(cursosCtx, {
+        type: 'bar',
+        data: {
+            labels: cursosPopularesData.map(d => truncateLabel(d.Titulo, 25)),
+            datasets: [{
+                label: 'Matrículas',
+                data: cursosPopularesData.map(d => d.Matriculas),
+                backgroundColor: gradientColors,
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            scales: {
+                x: { 
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    title: { display: true, text: 'Número de Matrículas' }
+                },
+                y: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Gráfico de Receita por Curso
+    const receitaCtx = document.getElementById('receitaChart').getContext('2d');
+    new Chart(receitaCtx, {
+        type: 'bar',
+        data: {
+            labels: receitaCursoData.map(d => truncateLabel(d.Titulo, 25)),
+            datasets: [{
+                label: 'Receita (R$)',
+                data: receitaCursoData.map(d => d.Receita),
+                backgroundColor: createGradient(receitaCtx, colors.success),
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            scales: {
+                x: { 
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    title: { display: true, text: 'Receita (R$)' }
+                },
+                y: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Gráfico de Progresso por Curso
+    const progressoCtx = document.getElementById('progressoChart').getContext('2d');
+    new Chart(progressoCtx, {
+        type: 'bar',
+        data: {
+            labels: progressoCursoData.map(d => truncateLabel(d.Titulo, 20)),
+            datasets: [{
+                label: 'Progresso Médio (%)',
+                data: progressoCursoData.map(d => d.ProgressoMedio.toFixed(1)),
+                backgroundColor: progressoCursoData.map(d => 
+                    d.ProgressoMedio >= 75 ? colors.success :
+                    d.ProgressoMedio >= 50 ? colors.info :
+                    d.ProgressoMedio >= 25 ? colors.warning : colors.danger
+                ),
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { 
+                    max: 100,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    title: { display: true, text: 'Progresso (%)' }
+                },
+                x: { grid: { display: false } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Gráfico de Alunos Ativos (Polar Area)
+    const alunosCtx = document.getElementById('alunosChart').getContext('2d');
+    new Chart(alunosCtx, {
+        type: 'polarArea',
+        data: {
+            labels: alunosAtivosData.map(d => d.Nome.split(' ')[0]),
+            datasets: [{
+                label: 'Matrículas',
+                data: alunosAtivosData.map(d => d.Matriculas),
+                backgroundColor: gradientColors.map(c => c + '99'),
+                borderColor: gradientColors,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { usePointStyle: true }
+                }
+            }
+        }
+    });
+
+    // Funções auxiliares
+    function truncateLabel(str, maxLength) {
+        return str.length > maxLength ? str.substring(0, maxLength) + '...' : str;
+    }
+
+    function createGradient(ctx, color) {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, color + '66');
+        return gradient;
+    }
+
+    // Animação dos números
+    document.addEventListener('DOMContentLoaded', function() {
+        const statNumbers = document.querySelectorAll('.stat-number');
+        
+        statNumbers.forEach(el => {
+            const target = parseFloat(el.dataset.count);
+            const prefix = el.dataset.prefix || '';
+            const duration = 2000;
+            const start = performance.now();
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                const current = target * easeProgress;
+                
+                if (prefix.includes('R$')) {
+                    el.textContent = prefix + current.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                } else {
+                    el.textContent = prefix + Math.floor(current).toLocaleString('pt-BR');
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        });
+    });
+
+    function refreshDashboard() {
+        location.reload();
+    }
+</script>

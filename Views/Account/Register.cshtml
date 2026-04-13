@@ -1,0 +1,105 @@
+@model Plataforma_EAD.ViewModels.RegistroViewModel
+@{
+    ViewData["Title"] = "Criar Conta";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Plataforma EAD</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/login.css">
+
+   
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left animate__animated animate__fadeInLeft">
+            <div class="auth-form-container">
+                <div class="auth-form-header">
+                    <h2>Crie sua conta</h2>
+                    <p>Comece a usar nossa plataforma hoje mesmo</p>
+                </div>
+                
+                <form asp-action="Register" asp-controller="Account" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" asp-for="NomeCompleto">Nome Completo</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input asp-for="NomeCompleto" class="form-control" placeholder="Seu nome completo" />
+                        </div>
+                        <span asp-validation-for="NomeCompleto" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Email">E-mail</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input asp-for="Email" class="form-control" placeholder="seu@email.com" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label class="form-label" asp-for="Senha">Senha</label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-lock"></i>
+                                    <input asp-for="Senha" type="password" class="form-control" placeholder="••••••••" />
+                                </div>
+                                <span asp-validation-for="Senha" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label class="form-label" asp-for="ConfirmarSenha">Confirmar Senha</label>
+                                <div class="input-icon-wrapper">
+                                    <i class="fas fa-lock"></i>
+                                    <input asp-for="ConfirmarSenha" type="password" class="form-control" placeholder="••••••••" />
+                                </div>
+                                <span asp-validation-for="ConfirmarSenha" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-register">
+                        <i class="fas fa-user-plus"></i>
+                        Criar minha conta
+                    </button>
+                    
+                    <p class="terms-text">
+                        Ao criar uma conta, você concorda com nossos <a href="#">Termos de Uso</a> e <a href="#">Política de Privacidade</a>.
+                    </p>
+                </form>
+                
+                <div class="divider">
+                    <span>ou</span>
+                </div>
+                
+                <div class="auth-footer">
+                    <p>Já tem uma conta?</p>
+                    <a asp-action="Login" asp-controller="Account" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Entrar na minha conta
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+       
+    </div>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

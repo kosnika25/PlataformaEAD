@@ -1,0 +1,178 @@
+@model Plataforma_EAD.Models.Curso
+@{
+    ViewData["Title"] = "Detalhes do Curso";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+        <h1 class="mb-1"><i class="fas fa-book text-primary me-2"></i>Detalhes do Curso</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cursos" asp-action="Index">Cursos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Detalhes</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+            <i class="fas fa-edit me-2"></i>Editar
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row animate__animated animate__fadeInUp">
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="details-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="feature-icon" style="width: 4rem; height: 4rem; font-size: 1.5rem; margin: 0;">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <h2 class="mb-1">@Model.Titulo</h2>
+                            <p class="mb-0 opacity-75">ID do Curso: #@Model.Id</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <label>Descrição</label>
+                    <p class="mb-0">
+                        @if (!string.IsNullOrEmpty(Model.Descricao))
+                        {
+                            @Model.Descricao
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">Nenhuma descrição disponível</span>
+                        }
+                    </p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <label>Carga Horária</label>
+                            <p class="mb-0"><i class="fas fa-clock text-primary me-2"></i>@Model.CargaHoraria horas</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-item">
+                            <label>Preço Base</label>
+                            <p class="mb-0 text-success fw-bold"><i class="fas fa-tag me-2"></i>@Model.PrecoBase.ToString("C")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2"></i>Estatísticas
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="feature-icon mx-auto mb-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h2 class="display-5 fw-bold text-success mb-1">@(Model.Matriculas?.Count ?? 0)</h2>
+                    <p class="text-muted mb-0">Alunos Matriculados</p>
+                </div>
+                
+                @if (Model.Matriculas != null && Model.Matriculas.Any())
+                {
+                    var ativos = Model.Matriculas.Count(m => m.Status == Plataforma_EAD.Models.StatusMatricula.Ativo);
+                    var concluidos = Model.Matriculas.Count(m => m.Status == Plataforma_EAD.Models.StatusMatricula.Concluido);
+                    
+                    <div class="d-flex justify-content-around text-center">
+                        <div>
+                            <h4 class="text-primary mb-0">@ativos</h4>
+                            <small class="text-muted">Ativos</small>
+                        </div>
+                        <div>
+                            <h4 class="text-info mb-0">@concluidos</h4>
+                            <small class="text-muted">Concluídos</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Matriculas != null && Model.Matriculas.Any())
+{
+    <div class="card animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-user-graduate me-2"></i>Alunos Matriculados</span>
+            <span class="badge bg-primary">@Model.Matriculas.Count alunos</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Data de Matrícula</th>
+                            <th>Status</th>
+                            <th>Progresso</th>
+                            <th>Nota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var matricula in Model.Matriculas)
+                        {
+                            var statusClass = matricula.Status switch
+                            {
+                                Plataforma_EAD.Models.StatusMatricula.Ativo => "success",
+                                Plataforma_EAD.Models.StatusMatricula.Concluido => "info",
+                                Plataforma_EAD.Models.StatusMatricula.Cancelado => "danger",
+                                _ => "warning"
+                            };
+                            
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                                            @(matricula.Aluno?.Nome?.Substring(0, 1).ToUpper() ?? "?")
+                                        </div>
+                                        <strong>@(matricula.Aluno?.Nome ?? "N/A")</strong>
+                                    </div>
+                                </td>
+                                <td>@matricula.Data.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                <td><span class="badge bg-@statusClass">@matricula.Status</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 8px; width: 100px;">
+                                            <div class="progress-bar" style="width: @matricula.Progresso%;"></div>
+                                        </div>
+                                        <small>@matricula.Progresso%</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (matricula.NotaFinal.HasValue)
+                                    {
+                                        <span class="badge bg-@(matricula.NotaFinal >= 7 ? "success" : matricula.NotaFinal >= 5 ? "warning" : "danger")">
+                                            @matricula.NotaFinal.Value.ToString("N1")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

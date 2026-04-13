@@ -1,0 +1,112 @@
+@model Plataforma_EAD.Models.Aluno
+@{
+    ViewData["Title"] = "Novo Aluno";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+        <h1 class="mb-1"><i class="fas fa-user-plus text-primary me-2"></i>Novo Aluno</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Alunos" asp-action="Index">Alunos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Novo Aluno</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<div class="row animate__animated animate__fadeInUp">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-graduate me-2"></i>Informações do Aluno
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Nome" class="form-label">
+                            <i class="fas fa-user me-1 text-muted"></i>Nome Completo
+                        </label>
+                        <input asp-for="Nome" class="form-control" placeholder="Digite o nome completo do aluno" />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Email" class="form-label">
+                            <i class="fas fa-envelope me-1 text-muted"></i>E-mail
+                        </label>
+                        <input asp-for="Email" class="form-control" type="email" placeholder="email@exemplo.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Telefone" class="form-label">
+                            <i class="fas fa-phone me-1 text-muted"></i>Telefone
+                        </label>
+                        <input asp-for="Telefone" class="form-control telefone-mask" placeholder="(00) 00000-0000" />
+                        <span asp-validation-for="Telefone" class="text-danger small"></span>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save me-2"></i>Salvar Aluno
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>Informações
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary"><i class="fas fa-user me-2"></i>Nome</h6>
+                    <p class="small text-muted mb-0">O nome completo do aluno será usado para identificação em toda a plataforma.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-primary"><i class="fas fa-envelope me-2"></i>E-mail</h6>
+                    <p class="small text-muted mb-0">O e-mail deve ser único e será usado para comunicações e notificações.</p>
+                </div>
+                <div>
+                    <h6 class="text-primary"><i class="fas fa-phone me-2"></i>Telefone</h6>
+                    <p class="small text-muted mb-0">O telefone é opcional, mas pode ser útil para contato rápido.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="fas fa-question-circle me-2"></i>Próximos passos
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-0">
+                    Após cadastrar o aluno, você poderá matriculá-lo em cursos disponíveis na plataforma.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            $('.telefone-mask').mask('(00) 00000-0000');
+        });
+    </script>
+}

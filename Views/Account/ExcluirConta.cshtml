@@ -1,0 +1,191 @@
+@model Plataforma_EAD.ViewModels.ExcluirContaViewModel
+@{
+    ViewData["Title"] = "Excluir Conta";
+}
+
+<div class="profile-container animate__animated animate__fadeIn">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Perfil", "Account")">Meu Perfil</a></li>
+            <li class="breadcrumb-item active text-danger">Excluir Conta</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="delete-account-card">
+                <div class="card-header-danger text-center">
+                    <div class="icon-circle-danger mx-auto mb-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h4>Excluir Conta</h4>
+                    <p class="text-muted mb-0">Esta ação é permanente e não pode ser desfeita</p>
+                </div>
+
+                <div class="warning-box mx-4 mt-4">
+                    <h6><i class="fas fa-warning me-2"></i>Atenção!</h6>
+                    <p>Ao excluir sua conta, você perderá permanentemente:</p>
+                    <ul>
+                        <li>Todos os seus dados pessoais</li>
+                        <li>Histórico de atividades</li>
+                        <li>Progresso em cursos</li>
+                        <li>Certificados obtidos</li>
+                    </ul>
+                </div>
+
+                <form asp-action="ExcluirConta" method="post" class="p-4" id="deleteForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <input asp-for="Senha" class="form-control" placeholder="Confirme sua senha" />
+                            <label asp-for="Senha"><i class="fas fa-lock me-2"></i>Confirme sua senha</label>
+                        </div>
+                        <span asp-validation-for="Senha" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" asp-for="ConfirmarExclusao" id="confirmarExclusao">
+                        <label class="form-check-label" for="confirmarExclusao">
+                            <strong>Eu entendo que esta ação é irreversível</strong> e que todos os meus dados serão permanentemente excluídos.
+                        </label>
+                        <span asp-validation-for="ConfirmarExclusao" class="text-danger small d-block"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg" id="deleteBtn" disabled>
+                            <i class="fas fa-trash-alt me-2"></i>Excluir Minha Conta
+                        </button>
+                        <a href="@Url.Action("Perfil", "Account")" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancelar e Voltar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding: 1rem 0;
+    }
+
+    .delete-account-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        border-top: 4px solid #ef4444;
+    }
+
+    .card-header-danger {
+        padding: 2rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.1));
+    }
+
+    .icon-circle-danger {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .warning-box {
+        background: #fef3cd;
+        border: 1px solid #ffc107;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .warning-box h6 {
+        color: #856404;
+        margin-bottom: 0.75rem;
+    }
+
+    .warning-box p {
+        color: #856404;
+        margin-bottom: 0.5rem;
+    }
+
+    .warning-box ul {
+        margin-bottom: 0;
+        padding-left: 1.5rem;
+        color: #856404;
+    }
+
+    .warning-box li {
+        padding: 0.25rem 0;
+    }
+
+    .form-check-input:checked {
+        background-color: #ef4444;
+        border-color: #ef4444;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    .btn-danger:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    @@media (prefers-color-scheme: dark) {
+        .delete-account-card {
+            background: #1e293b;
+        }
+
+        .card-header-danger {
+            border-color: #334155;
+        }
+
+        .warning-box {
+            background: rgba(254, 243, 205, 0.1);
+            border-color: #f59e0b;
+        }
+
+        .warning-box h6, .warning-box p, .warning-box ul {
+            color: #fbbf24;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const checkbox = document.getElementById('confirmarExclusao');
+        const deleteBtn = document.getElementById('deleteBtn');
+        
+        checkbox.addEventListener('change', function() {
+            deleteBtn.disabled = !this.checked;
+        });
+
+        document.getElementById('deleteForm').addEventListener('submit', function(e) {
+            if (!confirm('Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita!')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}

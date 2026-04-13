@@ -1,0 +1,57 @@
+@model Plataforma_EAD.Models.Curso
+
+@{
+    ViewData["Title"] = "Editar Curso";
+}
+
+<h1>Editar Curso</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="mb-3">
+                <label asp-for="Titulo" class="form-label"></label>
+                <input asp-for="Titulo" class="form-control" />
+                <span asp-validation-for="Titulo" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Descricao" class="form-label"></label>
+                <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Descricao" class="text-danger"></span>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="PrecoBase" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input asp-for="PrecoBase" class="form-control" />
+                    </div>
+                    <span asp-validation-for="PrecoBase" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-6">
+                    <label asp-for="CargaHoraria" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="CargaHoraria" class="form-control" />
+                        <span class="input-group-text">horas</span>
+                    </div>
+                    <span asp-validation-for="CargaHoraria" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

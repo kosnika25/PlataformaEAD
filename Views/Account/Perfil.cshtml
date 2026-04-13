@@ -1,0 +1,275 @@
+@model Plataforma_EAD.ViewModels.PerfilViewModel
+@{
+    ViewData["Title"] = "Meu Perfil";
+}
+
+<div class="profile-container animate__animated animate__fadeIn">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item active">Meu Perfil</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="profile-sidebar">
+                <!-- Avatar Card -->
+                <div class="profile-card text-center mb-4">
+                    <div class="profile-avatar-large mx-auto mb-3">
+                        @if (!string.IsNullOrEmpty(Model.FotoPerfil))
+                        {
+                            <img src="@Model.FotoPerfil" alt="@Model.NomeCompleto" class="rounded-circle">
+                        }
+                        else
+                        {
+                            <span>@Model.NomeCompleto.Substring(0, 1).ToUpper()</span>
+                        }
+                    </div>
+                    <h4 class="mb-1">@Model.NomeCompleto</h4>
+                    <p class="text-muted mb-3">@Model.Email</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-calendar-alt text-primary"></i>
+                            <span>Membro desde</span>
+                            <strong>@Model.DataCadastro.ToString("MMM yyyy")</strong>
+                        </div>
+                        @if (Model.UltimoAcesso.HasValue)
+                        {
+                            <div class="stat-item">
+                                <i class="fas fa-clock text-success"></i>
+                                <span>Último acesso</span>
+                                <strong>@Model.UltimoAcesso.Value.ToString("dd/MM/yyyy HH:mm")</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Menu de Navegação -->
+                <div class="profile-nav">
+                    <a href="@Url.Action("Perfil", "Account")" class="nav-item active">
+                        <i class="fas fa-user"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                    <a href="@Url.Action("AlterarSenha", "Account")" class="nav-item">
+                        <i class="fas fa-lock"></i>
+                        <span>Alterar Senha</span>
+                    </a>
+                    <a href="@Url.Action("Configuracoes", "Account")" class="nav-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </a>
+                    <a href="@Url.Action("ExcluirConta", "Account")" class="nav-item text-danger">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Excluir Conta</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="col-lg-8">
+            <div class="profile-card">
+                <div class="card-header-custom">
+                    <h5><i class="fas fa-user-edit me-2"></i>Editar Perfil</h5>
+                    <p class="text-muted mb-0">Atualize suas informações pessoais</p>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mx-4 mt-4" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-action="Perfil" method="post" class="p-4">
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-floating">
+                                <input asp-for="NomeCompleto" class="form-control" placeholder="Nome Completo" />
+                                <label asp-for="NomeCompleto"><i class="fas fa-user me-2"></i>Nome Completo</label>
+                                <span asp-validation-for="NomeCompleto" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input asp-for="Email" class="form-control" placeholder="E-mail" />
+                                <label asp-for="Email"><i class="fas fa-envelope me-2"></i>E-mail</label>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input asp-for="Telefone" class="form-control" placeholder="Telefone" />
+                                <label asp-for="Telefone"><i class="fas fa-phone me-2"></i>Telefone</label>
+                                <span asp-validation-for="Telefone" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="my-4">
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save me-2"></i>Salvar Alterações
+                                </button>
+                                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-lg">
+                                    Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding: 1rem 0;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .profile-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 700;
+        color: white;
+        border: 4px solid white;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .profile-avatar-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-stats {
+        border-top: 1px solid #eee;
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .profile-stats .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .profile-stats .stat-item:last-child {
+        border-bottom: none;
+    }
+
+    .profile-stats .stat-item i {
+        font-size: 1.25rem;
+    }
+
+    .profile-stats .stat-item span {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .profile-stats .stat-item strong {
+        font-size: 0.95rem;
+        color: var(--dark-color);
+    }
+
+    .profile-nav {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .profile-nav .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        color: var(--dark-color);
+        text-decoration: none;
+        border-left: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .profile-nav .nav-item:hover {
+        background: #f8f9fa;
+        border-left-color: var(--primary-color);
+    }
+
+    .profile-nav .nav-item.active {
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.1), transparent);
+        border-left-color: var(--primary-color);
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    .profile-nav .nav-item i {
+        width: 24px;
+        text-align: center;
+    }
+
+    .card-header-custom {
+        padding: 1.5rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    @@media (prefers-color-scheme: dark) {
+        .profile-card, .profile-nav {
+            background: #1e293b;
+        }
+
+        .profile-stats, .card-header-custom {
+            border-color: #334155;
+        }
+
+        .profile-stats .stat-item {
+            border-color: #334155;
+        }
+
+        .profile-stats .stat-item strong,
+        .card-header-custom h5 {
+            color: #f1f5f9;
+        }
+
+        .profile-nav .nav-item {
+            color: #f1f5f9;
+        }
+
+        .profile-nav .nav-item:hover {
+            background: #334155;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,233 @@
+@model Plataforma_EAD.ViewModels.AlterarSenhaViewModel
+@{
+    ViewData["Title"] = "Alterar Senha";
+}
+
+<div class="profile-container animate__animated animate__fadeIn">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Perfil", "Account")">Meu Perfil</a></li>
+            <li class="breadcrumb-item active">Alterar Senha</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="profile-card">
+                <div class="card-header-custom text-center">
+                    <div class="icon-circle mx-auto mb-3">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4>Alterar Senha</h4>
+                    <p class="text-muted mb-0">Mantenha sua conta segura com uma senha forte</p>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mx-4 mt-4" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-action="AlterarSenha" method="post" class="p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <input asp-for="SenhaAtual" class="form-control" placeholder="Senha Atual" />
+                            <label asp-for="SenhaAtual"><i class="fas fa-key me-2"></i>Senha Atual</label>
+                        </div>
+                        <span asp-validation-for="SenhaAtual" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <input asp-for="NovaSenha" class="form-control" placeholder="Nova Senha" />
+                            <label asp-for="NovaSenha"><i class="fas fa-lock me-2"></i>Nova Senha</label>
+                        </div>
+                        <span asp-validation-for="NovaSenha" class="text-danger small"></span>
+                        <div class="password-strength mt-2" id="passwordStrength"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <input asp-for="ConfirmarSenha" class="form-control" placeholder="Confirmar Senha" />
+                            <label asp-for="ConfirmarSenha"><i class="fas fa-lock me-2"></i>Confirmar Nova Senha</label>
+                        </div>
+                        <span asp-validation-for="ConfirmarSenha" class="text-danger small"></span>
+                    </div>
+
+                    <div class="password-tips mb-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>Dicas para uma senha forte:</h6>
+                        <ul class="mb-0">
+                            <li id="tipLength"><i class="fas fa-circle"></i> Mínimo de 6 caracteres</li>
+                            <li id="tipNumber"><i class="fas fa-circle"></i> Pelo menos um número</li>
+                            <li id="tipLower"><i class="fas fa-circle"></i> Pelo menos uma letra minúscula</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Alterar Senha
+                        </button>
+                        <a href="@Url.Action("Perfil", "Account")" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Voltar ao Perfil
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding: 1rem 0;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        padding: 2rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+    }
+
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .password-tips {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .password-tips h6 {
+        color: var(--dark-color);
+        margin-bottom: 0.75rem;
+    }
+
+    .password-tips ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .password-tips li {
+        padding: 0.25rem 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .password-tips li i {
+        font-size: 0.5rem;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+    }
+
+    .password-tips li.valid {
+        color: var(--success-color);
+    }
+
+    .password-tips li.valid i {
+        color: var(--success-color);
+    }
+
+    .password-strength {
+        height: 4px;
+        border-radius: 2px;
+        background: #eee;
+        overflow: hidden;
+    }
+
+    .password-strength .strength-bar {
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .password-strength .strength-bar.weak { width: 33%; background: #ef4444; }
+    .password-strength .strength-bar.medium { width: 66%; background: #f59e0b; }
+    .password-strength .strength-bar.strong { width: 100%; background: #10b981; }
+
+    @@media (prefers-color-scheme: dark) {
+        .profile-card {
+            background: #1e293b;
+        }
+
+        .card-header-custom {
+            border-color: #334155;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+        }
+
+        .password-tips {
+            background: #334155;
+        }
+
+        .password-tips h6 {
+            color: #f1f5f9;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('NovaSenha').addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const tipLength = document.getElementById('tipLength');
+            const tipNumber = document.getElementById('tipNumber');
+            const tipLower = document.getElementById('tipLower');
+            
+            // Check conditions
+            const hasLength = password.length >= 6;
+            const hasNumber = /\d/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            
+            // Update tips
+            tipLength.className = hasLength ? 'valid' : '';
+            tipNumber.className = hasNumber ? 'valid' : '';
+            tipLower.className = hasLower ? 'valid' : '';
+            
+            // Calculate strength
+            let strength = 0;
+            if (hasLength) strength++;
+            if (hasNumber) strength++;
+            if (hasLower) strength++;
+            
+            // Update strength bar
+            let strengthClass = '';
+            if (password.length === 0) {
+                strengthBar.innerHTML = '';
+            } else if (strength <= 1) {
+                strengthClass = 'weak';
+            } else if (strength === 2) {
+                strengthClass = 'medium';
+            } else {
+                strengthClass = 'strong';
+            }
+            
+            if (password.length > 0) {
+                strengthBar.innerHTML = `<div class="strength-bar ${strengthClass}"></div>`;
+            }
+        });
+    </script>
+}

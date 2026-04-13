@@ -1,0 +1,53 @@
+@model Plataforma_EAD.Models.Matricula
+
+@{
+    ViewData["Title"] = "Excluir Matrícula";
+}
+
+<h1>Excluir Matrícula</h1>
+
+<div class="alert alert-danger">
+    <h4>Tem certeza que deseja excluir esta matrícula?</h4>
+    <p>Esta ação não pode ser desfeita.</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Aluno</dt>
+                    <dd class="col-sm-8">@Model.Aluno?.Nome</dd>
+                    
+                    <dt class="col-sm-4">Curso</dt>
+                    <dd class="col-sm-8">@Model.Curso?.Titulo</dd>
+                    
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Data)</dt>
+                    <dd class="col-sm-8">@Model.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.PrecoPago)</dt>
+                    <dd class="col-sm-8">@Model.PrecoPago.ToString("C2")</dd>
+                    
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Status)</dt>
+                    <dd class="col-sm-8">@Model.Status</dd>
+                    
+                    <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Progresso)</dt>
+                    <dd class="col-sm-8">@Model.Progresso%</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="AlunoId" />
+            <input type="hidden" asp-for="CursoId" />
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+            </div>
+        </form>
+    </div>
+</div>

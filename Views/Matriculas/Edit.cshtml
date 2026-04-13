@@ -1,0 +1,96 @@
+@model Plataforma_EAD.Models.Matricula
+
+@{
+    ViewData["Title"] = "Editar Matr�cula";
+}
+
+<h1>Editar Matr�cula</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="AlunoId" />
+            <input type="hidden" asp-for="CursoId" />
+            <input type="hidden" asp-for="Data" />
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Aluno</label>
+                    <input type="text" class="form-control" value="@ViewBag.AlunoNome" disabled />
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Curso</label>
+                    <input type="text" class="form-control" value="@ViewBag.CursoTitulo" disabled />
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Data da Matr�cula</label>
+                    <input type="text" class="form-control" value="@Model.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")" disabled />
+                </div>
+                
+                <div class="col-md-6">
+                    <label asp-for="PrecoPago" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input asp-for="PrecoPago" class="form-control" />
+                    </div>
+                    <span asp-validation-for="PrecoPago" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<Plataforma_EAD.Models.StatusMatricula>()">
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+                
+                <div class="col-md-6">
+                    <label asp-for="Progresso" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Progresso" class="form-control" min="0" max="100" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <span asp-validation-for="Progresso" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="NotaFinal" class="form-label"></label>
+                <input asp-for="NotaFinal" class="form-control" min="0" max="10" step="0.1" />
+                <span asp-validation-for="NotaFinal" class="text-danger"></span>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Valida��o de status e progresso
+        $(document).ready(function() {
+            $('form').submit(function() {
+                var status = $('#Status').val();
+                var progresso = $('#Progresso').val();
+                
+                if (status == '1' && progresso < 100) { // 1 = Conclu�do
+                    alert('O status Conclu�do s� pode ser selecionado se o progresso for 100%.');
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+}

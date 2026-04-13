@@ -1,0 +1,317 @@
+@model Plataforma_EAD.ViewModels.ConfiguracoesViewModel
+@{
+    ViewData["Title"] = "Configurações";
+}
+
+<div class="profile-container animate__animated animate__fadeIn">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Perfil", "Account")">Meu Perfil</a></li>
+            <li class="breadcrumb-item active">Configurações</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <form asp-action="Configuracoes" method="post">
+                <!-- Aparência -->
+                <div class="settings-card mb-4">
+                    <div class="settings-header">
+                        <div class="settings-icon bg-primary">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <div>
+                            <h5>Aparência</h5>
+                            <p class="text-muted mb-0">Personalize a aparência da plataforma</p>
+                        </div>
+                    </div>
+                    <div class="settings-body">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Tema</h6>
+                                <p>Escolha entre tema claro, escuro ou automático</p>
+                            </div>
+                            <div class="theme-selector">
+                                <label class="theme-option @(Model.Tema == "light" ? "active" : "")">
+                                    <input type="radio" asp-for="Tema" value="light" hidden>
+                                    <i class="fas fa-sun"></i>
+                                    <span>Claro</span>
+                                </label>
+                                <label class="theme-option @(Model.Tema == "dark" ? "active" : "")">
+                                    <input type="radio" asp-for="Tema" value="dark" hidden>
+                                    <i class="fas fa-moon"></i>
+                                    <span>Escuro</span>
+                                </label>
+                                <label class="theme-option @(Model.Tema == "auto" ? "active" : "")">
+                                    <input type="radio" asp-for="Tema" value="auto" hidden>
+                                    <i class="fas fa-adjust"></i>
+                                    <span>Auto</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Idioma</h6>
+                                <p>Selecione o idioma preferido</p>
+                            </div>
+                            <select asp-for="Idioma" class="form-select form-select-sm" style="width: auto;">
+                                <option value="pt-BR">Português (Brasil)</option>
+                                <option value="en-US">English (US)</option>
+                                <option value="es">Español</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notificações -->
+                <div class="settings-card mb-4">
+                    <div class="settings-header">
+                        <div class="settings-icon bg-info">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <h5>Notificações</h5>
+                            <p class="text-muted mb-0">Gerencie suas preferências de notificação</p>
+                        </div>
+                    </div>
+                    <div class="settings-body">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Notificações por E-mail</h6>
+                                <p>Receba atualizações sobre seus cursos por e-mail</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="NotificacoesEmail">
+                            </div>
+                        </div>
+
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Newsletter</h6>
+                                <p>Receba novidades e promoções da plataforma</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="Newsletter">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacidade -->
+                <div class="settings-card mb-4">
+                    <div class="settings-header">
+                        <div class="settings-icon bg-success">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h5>Privacidade</h5>
+                            <p class="text-muted mb-0">Controle quem pode ver suas informações</p>
+                        </div>
+                    </div>
+                    <div class="settings-body">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Perfil Público</h6>
+                                <p>Permitir que outros usuários vejam seu perfil</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="PerfilPublico">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ações -->
+                <div class="d-flex gap-3 justify-content-between">
+                    <a href="@Url.Action("Perfil", "Account")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar ao Perfil
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i>Salvar Configurações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding: 1rem 0;
+    }
+
+    .settings-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .settings-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        border-bottom: 1px solid #eee;
+    }
+
+    .settings-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .settings-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .settings-body {
+        padding: 0.5rem 0;
+    }
+
+    .setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .setting-item:last-child {
+        border-bottom: none;
+    }
+
+    .setting-info h6 {
+        margin: 0 0 0.25rem;
+        font-weight: 500;
+    }
+
+    .setting-info p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    /* Theme Selector */
+    .theme-selector {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .theme-option {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 70px;
+    }
+
+    .theme-option:hover {
+        border-color: var(--primary-color);
+        background: rgba(99, 102, 241, 0.05);
+    }
+
+    .theme-option.active {
+        border-color: var(--primary-color);
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary-color);
+    }
+
+    .theme-option i {
+        font-size: 1.25rem;
+    }
+
+    .theme-option span {
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    @@media (prefers-color-scheme: dark) {
+        .settings-card {
+            background: #1e293b;
+        }
+
+        .settings-header, .setting-item {
+            border-color: #334155;
+        }
+
+        .settings-header h5, .setting-info h6 {
+            color: #f1f5f9;
+        }
+
+        .theme-option {
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+
+        .theme-option:hover {
+            background: rgba(99, 102, 241, 0.15);
+        }
+
+        .theme-option.active {
+            background: rgba(99, 102, 241, 0.2);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .setting-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .theme-selector {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .theme-option {
+            flex: 1;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Theme selector
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+}

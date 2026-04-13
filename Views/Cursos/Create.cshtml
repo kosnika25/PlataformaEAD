@@ -1,0 +1,116 @@
+@model Plataforma_EAD.Models.Curso
+@{
+    ViewData["Title"] = "Novo Curso";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+        <h1 class="mb-1"><i class="fas fa-plus-circle text-primary me-2"></i>Novo Curso</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cursos" asp-action="Index">Cursos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Novo Curso</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<div class="row animate__animated animate__fadeInUp">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-book me-2"></i>Informações do Curso
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Titulo" class="form-label">
+                            <i class="fas fa-heading me-1 text-muted"></i>Título do Curso
+                        </label>
+                        <input asp-for="Titulo" class="form-control" placeholder="Ex: Desenvolvimento Web Completo" />
+                        <span asp-validation-for="Titulo" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Descricao" class="form-label">
+                            <i class="fas fa-align-left me-1 text-muted"></i>Descrição
+                        </label>
+                        <textarea asp-for="Descricao" class="form-control" rows="4" placeholder="Descreva o conteúdo do curso..."></textarea>
+                        <span asp-validation-for="Descricao" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label asp-for="PrecoBase" class="form-label">
+                                <i class="fas fa-dollar-sign me-1 text-muted"></i>Preço Base
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input asp-for="PrecoBase" class="form-control" placeholder="0,00" />
+                            </div>
+                            <span asp-validation-for="PrecoBase" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label asp-for="CargaHoraria" class="form-label">
+                                <i class="fas fa-clock me-1 text-muted"></i>Carga Horária
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="CargaHoraria" class="form-control" placeholder="40" />
+                                <span class="input-group-text">horas</span>
+                            </div>
+                            <span asp-validation-for="CargaHoraria" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save me-2"></i>Salvar Curso
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>Dicas
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-primary"><i class="fas fa-lightbulb me-2"></i>Título</h6>
+                    <p class="small text-muted mb-0">Use um título claro e objetivo que descreva bem o conteúdo do curso.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-primary"><i class="fas fa-align-left me-2"></i>Descrição</h6>
+                    <p class="small text-muted mb-0">Inclua os principais tópicos abordados e o público-alvo do curso.</p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="text-primary"><i class="fas fa-dollar-sign me-2"></i>Preço</h6>
+                    <p class="small text-muted mb-0">Defina um valor competitivo baseado no mercado e no conteúdo oferecido.</p>
+                </div>
+                <div>
+                    <h6 class="text-primary"><i class="fas fa-clock me-2"></i>Carga Horária</h6>
+                    <p class="small text-muted mb-0">Informe a duração total estimada do curso em horas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
